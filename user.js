@@ -116,9 +116,6 @@
       eventTime: PROGRAMS[0].eventTime,
       showMalayalamDate: true,
       malayalamDate: "",
-      showSchedule: false,
-      scheduleHeading: PROGRAMS[0].scheduleHeading,
-      schedule: PROGRAMS[0].schedule.map((s) => ({ ...s })),
       enableDragMode: false,
       offsets: {},
       groups: [],
@@ -176,10 +173,6 @@
     mlDay: document.getElementById("mlDay"),
     mlStar: document.getElementById("mlStar"),
     posterSize: document.getElementById("posterSize"),
-    showSchedule: document.getElementById("showSchedule"),
-    scheduleHeading: document.getElementById("scheduleHeading"),
-    scheduleList: document.getElementById("scheduleList"),
-    btnAddSchedule: document.getElementById("btnAddSchedule"),
     btnReset: document.getElementById("btnReset"),
     btnDownloadPng: document.getElementById("btnDownloadPng"),
     btnDownloadJpg: document.getElementById("btnDownloadJpg"),
@@ -748,50 +741,6 @@
     const headingH = headingLines.length * Math.round(headPx * 1.32) + 20;
     const socialH = qrItems.length > 0 ? headingH + qrSize + 20 : 0;
 
-    // Optional Schedule
-    const validRows = state.schedule.filter((item) => item.time.trim() || item.name.trim());
-    const schedHead = (state.scheduleHeading || "").trim();
-    if (state.showSchedule && (validRows.length > 0 || schedHead)) {
-      const schedPx = Math.round(19 * layoutScale);
-      const rowH = Math.round(schedPx * 1.8);
-      const headSpace = schedHead ? Math.round(schedPx * 2.3) : 14;
-      const maxRows = Math.min(validRows.length, 6);
-      const schedH = headSpace + maxRows * rowH + 14;
-      if (y + schedH < bottomSafeY - socialH - 16) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(107, 17, 9, 0.45)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(sideMargin + 20, y);
-        ctx.lineTo(sideMargin + contentWidth - 20, y);
-        ctx.moveTo(sideMargin + 20, y + schedH);
-        ctx.lineTo(sideMargin + contentWidth - 20, y + schedH);
-        ctx.stroke();
-        ctx.restore();
-
-        let ry = y + 12;
-        if (schedHead) {
-          ctx.fillStyle = FIXED.accent;
-          ctx.textAlign = "center";
-          ctx.font = `700 ${schedPx + 2}px "${font}", sans-serif`;
-          ctx.fillText(schedHead, W / 2, ry, contentWidth - 30);
-          ry += Math.round(schedPx * 1.7);
-        }
-        validRows.slice(0, maxRows).forEach((item) => {
-          ctx.textAlign = "left";
-          ctx.fillStyle = FIXED.accentSoft;
-          ctx.font = `700 ${schedPx}px "${font}", sans-serif`;
-          ctx.fillText(item.time.trim(), sideMargin + 20, ry);
-          ctx.fillStyle = FIXED.textPrimary;
-          ctx.font = `500 ${schedPx}px "${font}", sans-serif`;
-          ctx.fillText(item.name.trim(), sideMargin + 150, ry, contentWidth - 170);
-          ry += rowH;
-        });
-        ctx.textAlign = "center";
-        y += schedH + gap;
-      }
-    }
-
     if (qrItems.length > 0) {
       const socialTopY = Math.max(y + 12, Math.round((y + (bottomSafeY - socialH - 12)) / 2));
       const totalW = qrItems.length * qrSize + (qrItems.length - 1) * gapX;
@@ -918,8 +867,6 @@
     els.eventTime.value = state.eventTime;
     els.showMalayalamDate.checked = state.showMalayalamDate !== false;
     els.posterSize.value = state.posterSize || "story";
-    els.showSchedule.checked = Boolean(state.showSchedule);
-    els.scheduleHeading.value = state.scheduleHeading;
     els.enableDragMode.checked = Boolean(state.enableDragMode);
     canvas.style.cursor = state.enableDragMode ? "grab" : "default";
     canvas.style.touchAction = state.enableDragMode ? "none" : "auto";
@@ -935,7 +882,6 @@
         els.mlStar.value = parts.nakshatra;
       }
     }
-    renderScheduleEditor();
     updateDragButtons();
   }
 
@@ -958,15 +904,11 @@
     state.subtitle = prog.subtitle;
     state.eventDate = prog.eventDate;
     state.eventTime = prog.eventTime;
-    state.scheduleHeading = prog.scheduleHeading;
-    state.schedule = prog.schedule.map((s) => ({ ...s }));
     els.programTitle.value = state.title;
     els.programSubtitle.value = state.subtitle;
     els.eventDate.value = state.eventDate;
     els.eventTime.value = state.eventTime;
-    els.scheduleHeading.value = state.scheduleHeading;
     syncMalayalamFromDate(state.eventDate);
-    renderScheduleEditor();
     renderPoster();
   });
 
@@ -995,13 +937,6 @@
     });
   });
   els.posterSize.addEventListener("change", () => { state.posterSize = els.posterSize.value; renderPoster(); });
-  els.showSchedule.addEventListener("change", () => { state.showSchedule = els.showSchedule.checked; renderPoster(); });
-  els.scheduleHeading.addEventListener("input", () => { state.scheduleHeading = els.scheduleHeading.value; renderPoster(); });
-  els.btnAddSchedule.addEventListener("click", () => {
-    state.schedule.push({ time: "7:00 PM", name: "വിശേഷാൽ പൂജ" });
-    renderScheduleEditor();
-    renderPoster();
-  });
 
   els.btnDownloadPng.addEventListener("click", () => saveToGallery("image/png", "png"));
   els.btnDownloadJpg.addEventListener("click", () => saveToGallery("image/jpeg", "jpg"));

@@ -1,4 +1,4 @@
-const CACHE_NAME = "temple-poster-user-v12";
+const CACHE_NAME = "temple-poster-user-v13";
 const ASSETS = [
   "./",
   "./index.html",
