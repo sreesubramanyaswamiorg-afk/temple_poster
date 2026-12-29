@@ -1,11 +1,14 @@
-const CACHE_NAME = "temple-poster-user-v10";
+const CACHE_NAME = "temple-poster-user-v12";
 const ASSETS = [
   "./",
   "./index.html",
   "./user.html",
   "./user.js",
+  "./admin.html",
+  "./app.js",
   "./styles.css",
   "./manifest.json",
+  "./manifest-admin.json",
   "./assets/Logo_temple_trans.png",
   "./assets/Temple_sideview.jpg",
   "./assets/templates/tmpnotice_img.jpg",
@@ -16,7 +19,9 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(ASSETS.map((url) => cache.add(url).catch(() => {})))
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -28,16 +33,21 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first so GitHub updates sync automatically when online, falling back to cache offline
+// Instant open from cache + background sync from GitHub (stale-while-revalidate)
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(event.request))
+    caches.match(event.request).then((cached) => {
+      const networkUpdate = fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+      return cached || networkUpdate;
+    })
   );
 });
