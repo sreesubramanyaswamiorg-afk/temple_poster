@@ -1,0 +1,15 @@
+{
+  "name": "ഇറമ്പമൺ ക്ഷേത്ര പോസ്റ്റർ",
+  "short_name": "Temple Poster",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1116",
+  "theme_color": "#6b1109",
+  "icons": [
+    {
+      "src": "assets/Logo_temple_trans.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

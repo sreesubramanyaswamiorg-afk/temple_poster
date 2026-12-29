@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ക്ഷേത്ര പോസ്റ്റർ — User Mode</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#6b1109" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🪔</span>
+      <div>
+        <h1>ഇറമ്പമൺ ക്ഷേത്ര പോസ്റ്റർ</h1>
+        <p>Select program, date &amp; time and save directly to your gallery</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" id="btnReset" class="btn btn-ghost" title="Reset to default">Reset</button>
+      <button type="button" id="btnDownloadJpg" class="btn btn-secondary">Download JPG</button>
+      <button type="button" id="btnDownloadPng" class="btn btn-primary">Save to Gallery (PNG)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="controls-panel" aria-label="Program and date controls">
+      <section class="tab-content active">
+        <div class="field">
+          <label for="programSelect">Select Program (പരിപാടി തിരഞ്ഞെടുക്കുക)</label>
+          <select id="programSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="programTitle">Program Title (പരിപാടി)</label>
+          <textarea id="programTitle" rows="2"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="programSubtitle">Description (വിവരണം)</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showSubtitle" />
+              <span>Include</span>
+            </label>
+          </div>
+          <textarea id="programSubtitle" rows="2"></textarea>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="eventDate">Date (തീയതി)</label>
+            <input type="date" id="eventDate" />
+          </div>
+          <div class="field">
+            <label for="eventTime">Time (സമയം)</label>
+            <input type="text" id="eventTime" placeholder="വൈകുന്നേരം 5:30 – 8:30" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <label for="malayalamDate">Malayalam Year / Month / Star</label>
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showMalayalamDate" checked />
+              <span>Include</span>
+            </label>
+          </div>
+          <input type="text" id="malayalamDate" />
+          <div class="ml-picker-grid">
+            <select id="mlYear" title="Kollavarsham Year"></select>
+            <select id="mlMonth" title="Malayalam Month"></select>
+            <select id="mlDay" title="Malayalam Day"></select>
+            <select id="mlStar" title="Nakshatram"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="posterSize">Poster Size</label>
+          <select id="posterSize">
+            <option value="story">WhatsApp Status / Story (1080 × 1920)</option>
+            <option value="square">Square Post (1080 × 1080)</option>
+            <option value="a4">A4 / A5 Print (1240 × 1754)</option>
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="field">
+          <div class="field-header">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="showSchedule" />
+              <span>Include Schedule (പരിപാടികൾ)</span>
+            </label>
+            <button type="button" id="btnAddSchedule" class="btn btn-small">+ Add Item</button>
+          </div>
+          <input type="text" id="scheduleHeading" placeholder="പ്രോഗ്രാം വിവരങ്ങൾ" />
+          <div id="scheduleList" class="schedule-list"></div>
+        </div>
+        <hr class="divider" />
+
+        <div class="card-box">
+          <div class="field-header">
+            <label class="checkbox-inline">
+              <input type="checkbox" id="enableDragMode" />
+              <span>Enable Select, Move &amp; Group</span>
+            </label>
+          </div>
+          <span class="micro-hint" id="dragStatusHint">Tick to click &amp; drag any item on the poster. Shift+Click to select multiple items to group.</span>
+          <div class="inline-btns">
+            <button type="button" id="btnGroupSelected" class="btn btn-small" disabled>Group</button>
+            <button type="button" id="btnUngroupSelected" class="btn btn-small" disabled>Ungroup</button>
+            <button type="button" id="btnLockSelected" class="btn btn-small" disabled>Lock</button>
+            <button type="button" id="btnResetPositions" class="btn btn-small btn-ghost">Reset Positions</button>
+          </div>
+          <div id="selectedInspector" class="selected-inspector" style="display:none;"></div>
+        </div>
+      </section>
+    </aside>
+
+    <section class="preview-panel" aria-label="Live poster preview">
+      <div class="preview-toolbar">
+        <span id="dimensionsBadge" class="badge">1080 × 1920 px</span>
+        <span class="hint">Template, logo &amp; QR codes are pre-configured</span>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="posterCanvas"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <script src="user.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>

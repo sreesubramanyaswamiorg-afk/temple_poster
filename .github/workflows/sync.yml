@@ -1,0 +1,41 @@
+name: Sync User Poster App from Admin Repo
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # Auto-sync every 6 hours
+  workflow_dispatch:      # Allow manual one-click sync in GitHub Actions
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Temple Repo
+        uses: actions/checkout@v4
+
+      - name: Fetch Latest User App from Admin Repo
+        run: |
+          rm -rf /tmp/admin_src
+          git clone --depth 1 https://github.com/sreesubramanyaswamiorg-afk/admin_page.git /tmp/admin_src
+          cp /tmp/admin_src/index.html ./index.html
+          cp /tmp/admin_src/user.html ./user.html
+          cp /tmp/admin_src/user.js ./user.js
+          cp /tmp/admin_src/styles.css ./styles.css
+          cp /tmp/admin_src/sw.js ./sw.js
+          cp /tmp/admin_src/manifest.json ./manifest.json
+          rm -rf ./assets
+          cp -r /tmp/admin_src/assets ./assets
+
+      - name: Commit and Push Updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Already up to date."
+          else
+            git commit -m "Auto-sync latest poster app from admin_page"
+            git push
+          fi
