@@ -922,6 +922,7 @@
     els.scheduleHeading.value = state.scheduleHeading;
     els.enableDragMode.checked = Boolean(state.enableDragMode);
     canvas.style.cursor = state.enableDragMode ? "grab" : "default";
+    canvas.style.touchAction = state.enableDragMode ? "none" : "auto";
     if (!state.malayalamDate) {
       syncMalayalamFromDate(state.eventDate);
     } else {
@@ -1119,12 +1120,14 @@
     state.enableDragMode = els.enableDragMode.checked;
     if (!state.enableDragMode) selectedKeys = [];
     canvas.style.cursor = state.enableDragMode ? "grab" : "default";
+    canvas.style.touchAction = state.enableDragMode ? "none" : "auto";
     updateDragButtons();
     renderPoster();
   });
 
   canvas.addEventListener("pointerdown", (e) => {
     if (!state.enableDragMode) return;
+    e.preventDefault();
     const pt = getCanvasCoords(e.clientX, e.clientY);
     const hit = [...hitBoxes].reverse().find((b) => pt.x >= b.x && pt.x <= b.x + b.w && pt.y >= b.y && pt.y <= b.y + b.h);
     if (!hit) {
@@ -1154,6 +1157,7 @@
 
   canvas.addEventListener("pointermove", (e) => {
     if (!dragState || !state.enableDragMode) return;
+    e.preventDefault();
     const pt = getCanvasCoords(e.clientX, e.clientY);
     const dx = Math.round(pt.x - dragState.startX);
     const dy = Math.round(pt.y - dragState.startY);
